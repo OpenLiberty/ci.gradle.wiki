@@ -9,5 +9,7 @@ into Eclipse for Java 2022-09.
 
 In general Gradle debug is done by running with `gradle -Dorg.gradle.debug=true` which launches a daemon in suspended mode, waiting for a debugger attachment (or, if an unused daemon exists it connects to it) on port 5005.
 
-Dev mode is special because it launches a child Gradle build which would potentially need a daemon on the same port, which could be a problem which we're working through now: https://github.com/OpenLiberty/ci.gradle/issues/801
+Dev mode is special because it launches a child Gradle build which would potentially need a daemon on the same port, which would be a problem since this daemon is already in use for the parent build task.
+
+Recently, (in a fix going into v3.5.3), we added support to launch the child gradle build on a separate debug port (in the case the parent gradle build is launched with -Dorg.gradle.debug=true).  This will default to port 6006 (kinda like 5005), but will use the ci.common **findAvailablePort** function if that port isn't available.   The child debug port will be cached, so each child task should typically be able to reuse this same daemon on the same debug port, since this daemon will free up each time dev mode launches a child gradle.
 
